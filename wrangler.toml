@@ -3,6 +3,11 @@ main = "src/server.ts"
 compatibility_date = "2026-07-01"
 compatibility_flags = ["nodejs_compat"]
 
+routes = [
+  { pattern = "campsurfcali.com", custom_domain = true },
+  { pattern = "www.campsurfcali.com", custom_domain = true },
+]
+
 [assets]
 directory = "dist/client"
 
