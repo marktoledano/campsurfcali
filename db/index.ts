@@ -1,10 +1,9 @@
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
-import * as schema from "./schema.js";
 import { getCfEnv } from "../src/server/cf-env.js";
 
 function createClient(url: string) {
-  return drizzle({ client: neon(url), schema });
+  return drizzle({ client: neon(url) });
 }
 
 let cached: { url: string; client: ReturnType<typeof createClient> } | null = null;
