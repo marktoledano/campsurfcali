@@ -2,6 +2,8 @@ name = "campsurfcali"
 main = "src/server.ts"
 compatibility_date = "2026-07-01"
 compatibility_flags = ["nodejs_compat"]
+# Keep the workers.dev address alongside the custom domains below.
+workers_dev = true
 
 routes = [
   { pattern = "campsurfcali.com", custom_domain = true },
