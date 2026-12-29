@@ -7,12 +7,26 @@ import { getSessionUser, toPublicUser, updateUserEmail } from "../../../lib/auth
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /**
+ *   GET    /api/admin/users/:id  -> one account (admin only)
  *   PATCH  /api/admin/users/:id  { isAdmin?, email? } -> promote/demote and/or change email (admin only)
  *   DELETE /api/admin/users/:id  -> remove an account and its trackers (admin only)
  */
 export const Route = createFileRoute("/api/admin/users/$id")({
   server: {
     handlers: {
+      GET: async ({ request, params }) => {
+        const me = await getSessionUser(request);
+        if (!me) return Response.json({ error: "unauthorized" }, { status: 401 });
+        if (!me.isAdmin) return Response.json({ error: "forbidden" }, { status: 403 });
+
+        const id = Number(params.id);
+        if (Number.isNaN(id)) return Response.json({ error: "invalid id" }, { status: 400 });
+
+        const [found] = await db.select().from(users).where(eq(users.id, id));
+        if (!found) return Response.json({ error: "not found" }, { status: 404 });
+        return Response.json({ user: toPublicUser(found) });
+      },
+
       PATCH: async ({ request, params }) => {
         const me = await getSessionUser(request);
         if (!me) return Response.json({ error: "unauthorized" }, { status: 401 });

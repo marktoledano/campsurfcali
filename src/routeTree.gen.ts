@@ -24,6 +24,7 @@ import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth.logout'
 import { Route as ApiAuthLoginRouteImport } from './routes/api/auth.login'
 import { Route as ApiAuthEmailRouteImport } from './routes/api/auth.email'
 import { Route as ApiAdminUsersRouteImport } from './routes/api/admin.users'
+import { Route as AdminUsersUserIdRouteImport } from './routes/admin_.users.$userId'
 import { Route as ApiAdminUsersIdRouteImport } from './routes/api/admin.users.$id'
 
 const AdminRoute = AdminRouteImport.update({
@@ -101,6 +102,11 @@ const ApiAdminUsersRoute = ApiAdminUsersRouteImport.update({
   path: '/api/admin/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminUsersUserIdRoute = AdminUsersUserIdRouteImport.update({
+  id: '/admin_/users/$userId',
+  path: '/admin/users/$userId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminUsersIdRoute = ApiAdminUsersIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/api/poll': typeof ApiPollRoute
   '/api/search': typeof ApiSearchRoute
   '/api/watches': typeof ApiWatchesRouteWithChildren
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/users': typeof ApiAdminUsersRouteWithChildren
   '/api/auth/email': typeof ApiAuthEmailRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/api/poll': typeof ApiPollRoute
   '/api/search': typeof ApiSearchRoute
   '/api/watches': typeof ApiWatchesRouteWithChildren
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/users': typeof ApiAdminUsersRouteWithChildren
   '/api/auth/email': typeof ApiAuthEmailRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/api/poll': typeof ApiPollRoute
   '/api/search': typeof ApiSearchRoute
   '/api/watches': typeof ApiWatchesRouteWithChildren
+  '/admin_/users/$userId': typeof AdminUsersUserIdRoute
   '/api/admin/users': typeof ApiAdminUsersRouteWithChildren
   '/api/auth/email': typeof ApiAuthEmailRoute
   '/api/auth/login': typeof ApiAuthLoginRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/api/poll'
     | '/api/search'
     | '/api/watches'
+    | '/admin/users/$userId'
     | '/api/admin/users'
     | '/api/auth/email'
     | '/api/auth/login'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/api/poll'
     | '/api/search'
     | '/api/watches'
+    | '/admin/users/$userId'
     | '/api/admin/users'
     | '/api/auth/email'
     | '/api/auth/login'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/api/poll'
     | '/api/search'
     | '/api/watches'
+    | '/admin_/users/$userId'
     | '/api/admin/users'
     | '/api/auth/email'
     | '/api/auth/login'
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   ApiPollRoute: typeof ApiPollRoute
   ApiSearchRoute: typeof ApiSearchRoute
   ApiWatchesRoute: typeof ApiWatchesRouteWithChildren
+  AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   ApiAdminUsersRoute: typeof ApiAdminUsersRouteWithChildren
   ApiAuthEmailRoute: typeof ApiAuthEmailRoute
   ApiAuthLoginRoute: typeof ApiAuthLoginRoute
@@ -343,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/users/$userId': {
+      id: '/admin_/users/$userId'
+      path: '/admin/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AdminUsersUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/users/$id': {
       id: '/api/admin/users/$id'
       path: '/$id'
@@ -384,6 +404,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPollRoute: ApiPollRoute,
   ApiSearchRoute: ApiSearchRoute,
   ApiWatchesRoute: ApiWatchesRouteWithChildren,
+  AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   ApiAdminUsersRoute: ApiAdminUsersRouteWithChildren,
   ApiAuthEmailRoute: ApiAuthEmailRoute,
   ApiAuthLoginRoute: ApiAuthLoginRoute,

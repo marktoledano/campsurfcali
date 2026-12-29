@@ -2,19 +2,21 @@ import { createFileRoute } from "@tanstack/react-router";
 import { desc, eq } from "drizzle-orm";
 import { db } from "../../../db/index.js";
 import { matches, watches } from "../../../db/schema.js";
-import { getSessionUser } from "../../../lib/auth.js";
+import { getSessionUser, resolveActingUser } from "../../../lib/auth.js";
 
 /**
  * The notification feed: every detected availability event for the
  * logged-in user's watches, newest first.
- *   GET /api/matches
+ *   GET /api/matches            (admins: ?asUser=<id> for another user's feed)
  */
 export const Route = createFileRoute("/api/matches")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const user = await getSessionUser(request);
-        if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
+        const me = await getSessionUser(request);
+        if (!me) return Response.json({ error: "unauthorized" }, { status: 401 });
+        const user = await resolveActingUser(request, me);
+        if (user instanceof Response) return user;
 
         const rows = await db
           .select({

@@ -4,3 +4,6 @@ node_modules/
 .wrangler
 .dev.vars
 dist
+
+# TanStack build temp files
+.tanstack

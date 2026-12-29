@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { desc, eq } from "drizzle-orm";
 import { db } from "../../../db/index.js";
 import { watches, type NewWatch, type DateRange } from "../../../db/schema.js";
-import { getSessionUser } from "../../../lib/auth.js";
+import { getSessionUser, resolveActingUser } from "../../../lib/auth.js";
 import { expandRecurringRanges, parseRecurrence } from "../../../lib/recurrence.js";
 
 const MIN_CHECK_FREQUENCY_MINUTES = 5;
@@ -12,13 +12,17 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
  *   GET   /api/watches           -> the logged-in user's watches (newest first)
  *   POST  /api/watches           -> create a watch for the logged-in user
  *   PATCH /api/watches           { scheduleMode, checkFrequencyMinutes | dailyCheckTime } -> bulk-apply to every one of the user's watches
+ *
+ * Admins can add `?asUser=<id>` to any of these to act on that user's trackers.
  */
 export const Route = createFileRoute("/api/watches")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const user = await getSessionUser(request);
-        if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
+        const me = await getSessionUser(request);
+        if (!me) return Response.json({ error: "unauthorized" }, { status: 401 });
+        const user = await resolveActingUser(request, me);
+        if (user instanceof Response) return user;
 
         const rows = await db
           .select()
@@ -29,8 +33,10 @@ export const Route = createFileRoute("/api/watches")({
       },
 
       POST: async ({ request }) => {
-        const user = await getSessionUser(request);
-        if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
+        const me = await getSessionUser(request);
+        if (!me) return Response.json({ error: "unauthorized" }, { status: 401 });
+        const user = await resolveActingUser(request, me);
+        if (user instanceof Response) return user;
 
         let body: any;
         try {
@@ -95,8 +101,10 @@ export const Route = createFileRoute("/api/watches")({
       },
 
       PATCH: async ({ request }) => {
-        const user = await getSessionUser(request);
-        if (!user) return Response.json({ error: "unauthorized" }, { status: 401 });
+        const me = await getSessionUser(request);
+        if (!me) return Response.json({ error: "unauthorized" }, { status: 401 });
+        const user = await resolveActingUser(request, me);
+        if (user instanceof Response) return user;
 
         const body: any = await request.json().catch(() => ({}));
         const schedule = parseSchedule(body);

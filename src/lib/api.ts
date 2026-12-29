@@ -107,6 +107,11 @@ async function json<T>(resOrPromise: Response | Promise<Response>): Promise<T> {
   return res.json() as Promise<T>
 }
 
+/** Query suffix for admin requests made on another user's behalf. */
+function asUserQuery(asUser?: number): string {
+  return asUser === undefined ? '' : `?asUser=${asUser}`
+}
+
 export const api = {
   searchParks: (park: string) =>
     json<{ parks: ParkResult[] }>(
@@ -118,12 +123,12 @@ export const api = {
       fetch(`/api/search?placeId=${placeId}&start=${start}`),
     ),
 
-  listWatches: () =>
-    json<{ watches: Watch[] }>(fetch('/api/watches')).then((r) => r.watches),
+  listWatches: (asUser?: number) =>
+    json<{ watches: Watch[] }>(fetch(`/api/watches${asUserQuery(asUser)}`)).then((r) => r.watches),
 
-  createWatch: (input: NewWatchInput) =>
+  createWatch: (input: NewWatchInput, asUser?: number) =>
     json<{ watch: Watch }>(
-      fetch('/api/watches', {
+      fetch(`/api/watches${asUserQuery(asUser)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
@@ -164,9 +169,10 @@ export const api = {
     schedule:
       | { scheduleMode: 'interval'; checkFrequencyMinutes: number }
       | { scheduleMode: 'daily'; dailyCheckTime: string },
+    asUser?: number,
   ) =>
     json<{ watches: Watch[] }>(
-      fetch('/api/watches', {
+      fetch(`/api/watches${asUserQuery(asUser)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(schedule),
@@ -182,8 +188,8 @@ export const api = {
       }),
     ).then((r) => r.watch),
 
-  listMatches: () =>
-    json<{ matches: MatchRow[] }>(fetch('/api/matches')).then((r) => r.matches),
+  listMatches: (asUser?: number) =>
+    json<{ matches: MatchRow[] }>(fetch(`/api/matches${asUserQuery(asUser)}`)).then((r) => r.matches),
 
   register: (input: { username: string; email: string; password: string; confirmPassword: string }) =>
     json<{ user: AuthUser }>(
@@ -235,6 +241,9 @@ export const api = {
 
   adminListUsers: () =>
     json<{ users: AdminUserRow[] }>(fetch('/api/admin/users')).then((r) => r.users),
+
+  adminGetUser: (id: number) =>
+    json<{ user: AuthUser }>(fetch(`/api/admin/users/${id}`)).then((r) => r.user),
 
   adminSetAdmin: (id: number, isAdmin: boolean) =>
     json<{ user: AuthUser }>(

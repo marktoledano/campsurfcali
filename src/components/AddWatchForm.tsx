@@ -25,6 +25,8 @@ import { SitePickerFields } from './SitePickerFields'
 
 type Props = {
   onCreated: () => void
+  /** Set when an admin is adding a tracker for another user. */
+  asUser?: number
 }
 
 /**
@@ -49,7 +51,7 @@ function defaultRange(): DateRange {
   return { startDate: today(), endDate: plusDays(today(), 2) }
 }
 
-export function AddWatchForm({ onCreated }: Props) {
+export function AddWatchForm({ onCreated, asUser }: Props) {
   const [ranges, setRanges] = useState<DateRange[]>([defaultRange()])
   const picker = useSitePicker(ranges[0].startDate)
   const { park, facility } = picker
@@ -119,7 +121,7 @@ export function AddWatchForm({ onCreated }: Props) {
         : { checkFrequencyMinutes: frequencyToMinutes(freqValue, freqUnit) }),
     }
     try {
-      await api.createWatch(input)
+      await api.createWatch(input, asUser)
       picker.reset()
       setRanges([defaultRange()])
       setDateMode('fixed')

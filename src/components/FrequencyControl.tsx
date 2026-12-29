@@ -14,9 +14,11 @@ import {
 type Props = {
   watches: Watch[]
   onAppliedToAll: (watches: Watch[]) => void
+  /** Set when an admin is managing another user's trackers. */
+  asUser?: number
 }
 
-export function FrequencyControl({ watches, onAppliedToAll }: Props) {
+export function FrequencyControl({ watches, onAppliedToAll, asUser }: Props) {
   const allSameMode = watches.every((w) => w.scheduleMode === watches[0].scheduleMode)
   const initialMode = allSameMode ? watches[0].scheduleMode : 'interval'
 
@@ -44,6 +46,7 @@ export function FrequencyControl({ watches, onAppliedToAll }: Props) {
         mode === 'daily'
           ? { scheduleMode: 'daily', dailyCheckTime: localTimeToUtcHHMM(localTime) }
           : { scheduleMode: 'interval', checkFrequencyMinutes: frequencyToMinutes(value, unit) },
+        asUser,
       )
       onAppliedToAll(updated)
       setDone(true)

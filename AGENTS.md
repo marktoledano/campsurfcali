@@ -65,6 +65,14 @@ wrangler.toml          # Worker config + cron trigger for the poller
 - `POST /api/poll` `{ watchId }` — on-demand poll of one watch
 - `PATCH /api/auth/preferences` — update the logged-in user's notification prefs
 - `POST /api/notify/send-now` — email the logged-in user their current-availability report on demand
+- `GET  /api/admin/users/:id` — one account (admin only)
+
+**Admin access to other users' trackers.** `GET|POST|PATCH /api/watches` and
+`GET /api/matches` accept `?asUser=<id>`; `lib/auth.ts`'s `resolveActingUser`
+allows it only for admins. `PATCH|DELETE /api/watches/:id` and `POST /api/poll`
+let admins act on any watch (a poll follows the *owner's* `notifyImmediate`).
+The UI is `/admin/users/$userId` (`src/routes/admin_.users.$userId.tsx`),
+which renders the same `TrackerBoard` component as the dashboard with `asUser` set.
 
 ## ReserveCalifornia API (data source)
 

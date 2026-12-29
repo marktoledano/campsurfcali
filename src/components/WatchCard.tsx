@@ -49,6 +49,8 @@ type Props = {
   onChange: (w: Watch) => void
   onRemove: (id: number) => void
   onCloned: (w: Watch) => void
+  /** Set when an admin is managing another user's trackers; clones go to that user. */
+  asUser?: number
 }
 
 function bookingUrl(w: Watch) {
@@ -74,7 +76,7 @@ function fmtNight(d: string) {
   })
 }
 
-export function WatchCard({ watch, onChange, onRemove, onCloned }: Props) {
+export function WatchCard({ watch, onChange, onRemove, onCloned, asUser }: Props) {
   const [expanded, setExpanded] = useState(false)
   const [polling, setPolling] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -231,7 +233,7 @@ export function WatchCard({ watch, onChange, onRemove, onCloned }: Props) {
         scheduleMode: watch.scheduleMode,
         checkFrequencyMinutes: watch.checkFrequencyMinutes,
         ...(watch.dailyCheckTime ? { dailyCheckTime: watch.dailyCheckTime } : {}),
-      })
+      }, asUser)
       onCloned(created)
       setCloning(false)
     } catch (e) {

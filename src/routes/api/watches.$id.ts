@@ -12,8 +12,8 @@ const MIN_CHECK_FREQUENCY_MINUTES = 5;
 /**
  *   PATCH  /api/watches/:id  -> toggle active / autoBook, edit the tracker's
  *                               date ranges / min nights / site filter / ADA
- *                               flag / check frequency (owner only)
- *   DELETE /api/watches/:id  -> remove a watch (and its matches, via cascade) (owner only)
+ *                               flag / check frequency (owner or admin)
+ *   DELETE /api/watches/:id  -> remove a watch (and its matches, via cascade) (owner or admin)
  */
 export const Route = createFileRoute("/api/watches/$id")({
   server: {
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/watches/$id")({
 
         const [existing] = await db.select().from(watches).where(eq(watches.id, id));
         if (!existing) return Response.json({ error: "not found" }, { status: 404 });
-        if (existing.userId !== user.id)
+        if (existing.userId !== user.id && !user.isAdmin)
           return Response.json({ error: "forbidden" }, { status: 403 });
 
         const body: any = await request.json().catch(() => ({}));
@@ -161,10 +161,10 @@ export const Route = createFileRoute("/api/watches/$id")({
 
         const [existing] = await db.select().from(watches).where(eq(watches.id, id));
         if (!existing) return Response.json({ error: "not found" }, { status: 404 });
-        if (existing.userId !== user.id)
+        if (existing.userId !== user.id && !user.isAdmin)
           return Response.json({ error: "forbidden" }, { status: 403 });
 
-        await db.delete(watches).where(and(eq(watches.id, id), eq(watches.userId, user.id)));
+        await db.delete(watches).where(and(eq(watches.id, id), eq(watches.userId, existing.userId)));
         return new Response(null, { status: 204 });
       },
     },

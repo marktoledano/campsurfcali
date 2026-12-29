@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Check, Loader2, Pencil, ShieldCheck, ShieldOff, Trash2, Waves, X } from 'lucide-react'
+import { ArrowLeft, Check, ListChecks, Loader2, Pencil, ShieldCheck, ShieldOff, Trash2, Waves, X } from 'lucide-react'
 import { api, type AdminUserRow, type AuthUser } from '../lib/api'
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -146,7 +146,15 @@ function AdminConsole() {
           <tbody>
             {users.map((u) => (
               <tr key={u.id} className="border-b border-pine/5 last:border-0">
-                <td className="px-5 py-3 font-semibold text-pine">{u.username}</td>
+                <td className="px-5 py-3 font-semibold text-pine">
+                  <Link
+                    to="/admin/users/$userId"
+                    params={{ userId: String(u.id) }}
+                    className="hover:text-ocean-deep hover:underline"
+                  >
+                    {u.username}
+                  </Link>
+                </td>
                 <td className="px-5 py-3 text-pine-soft">
                   {editingEmailId === u.id ? (
                     <div>
@@ -205,6 +213,14 @@ function AdminConsole() {
                 </td>
                 <td className="px-5 py-3">
                   <div className="flex items-center gap-1">
+                    <Link
+                      to="/admin/users/$userId"
+                      params={{ userId: String(u.id) }}
+                      title="Manage trackers"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-ocean-deep transition hover:bg-ocean/10"
+                    >
+                      <ListChecks className="h-4 w-4" />
+                    </Link>
                     <button
                       onClick={() => toggleAdmin(u)}
                       disabled={busyId === u.id || u.id === me.id}

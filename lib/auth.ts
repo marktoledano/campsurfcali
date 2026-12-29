@@ -114,6 +114,23 @@ export async function getSessionUser(request: Request): Promise<User | null> {
 }
 
 /**
+ * Whose trackers a request is about. Normally the logged-in user; an admin
+ * may act on another account by adding `?asUser=<id>` to the request URL.
+ * Returns an error Response when that isn't allowed or the account is gone.
+ */
+export async function resolveActingUser(request: Request, me: User): Promise<User | Response> {
+  const raw = new URL(request.url).searchParams.get("asUser");
+  if (raw === null || raw === "") return me;
+  const id = Number(raw);
+  if (!Number.isInteger(id)) return Response.json({ error: "invalid asUser" }, { status: 400 });
+  if (id === me.id) return me;
+  if (!me.isAdmin) return Response.json({ error: "forbidden" }, { status: 403 });
+  const [target] = await db.select().from(users).where(eq(users.id, id));
+  if (!target) return Response.json({ error: "user not found" }, { status: 404 });
+  return target;
+}
+
+/**
  * Update an account's email and cascade it onto every one of that user's
  * watches (denormalized there for notify.ts / lib/reports.ts) so alerts keep
  * going to the current address instead of the one on file when each tracker
